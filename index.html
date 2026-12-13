@@ -17,7 +17,7 @@ button{border:0;padding:13px;border-radius:10px;background:#10a77e;color:white;f
 .progress{height:10px;background:#354154;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#43e0a1;width:0}
 .goalrow{padding:12px 0;border-bottom:1px solid #354154}.muted{color:#aab6c8;font-size:13px}
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101827"></head>
 <body>
 <h1>💰 Tabungan</h1>
 <div class="card balance"><small>Total Tabungan Kamu</small><h2 id="balance">Rp0</h2><small id="count">0 transaksi</small></div>
@@ -120,4 +120,4 @@ function saveGoals(){localStorage.setItem(GOALS,JSON.stringify(goals))}
 function removeItem(id){if(confirm("Hapus catatan ini?")){data=data.filter(x=>x.id!==id);render();}}
 render();
 </script>
-</body></html>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));}</script></body></html>
