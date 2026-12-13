@@ -1,123 +1,238 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#0878ed">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>Tabungan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:#101827;color:#fff;font-family:Arial,sans-serif}
-h1{margin:8px 0 20px}.card{background:#1d293b;padding:18px;border-radius:16px;margin-bottom:14px}
-.balance{background:linear-gradient(135deg,#087e67,#13aa83)}.balance h2{font-size:32px;margin:12px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats .card{margin:0}
-.green{color:#43e0a1}.red{color:#ff7777}input,select{width:100%;padding:14px;border:1px solid #455268;border-radius:10px;background:#111c2d;color:white;margin:7px 0 14px;font-size:16px}
-button{border:0;padding:13px;border-radius:10px;background:#10a77e;color:white;font-weight:bold;font-size:15px;cursor:pointer}
-.secondary{background:#35445c}.entry{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #354154}.entry small{display:block;color:#aab6c8;margin-top:5px}
-.del{background:#713b46;padding:7px 10px;font-size:12px;margin-top:6px}.empty{color:#aab6c8}
-.progress{height:10px;background:#354154;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#43e0a1;width:0}
-.goalrow{padding:12px 0;border-bottom:1px solid #354154}.muted{color:#aab6c8;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#0878ed,#1746c8);color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
+header h1{margin:0 0 20px}
+.balance{font-size:32px;font-weight:bold;margin:8px 0 20px}
+main{padding:16px;max-width:600px;margin:auto}
+.card{background:white;border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:18px;margin:0 0 15px}
+input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #dbe2ea;font-size:15px;margin:6px 0}
+button{background:#0878ed;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#e7f0ff;color:#0878ed}
+button.danger{background:#fee2e2;color:#b91c1c}
+.stats{display:flex;gap:10px}
+.stat{flex:1;background:#ffffff25;padding:12px;border-radius:12px}
+.stat small{color:#e5efff}
+.stat b{display:block;margin-top:7px;font-size:16px}
+.item{padding:12px 0;border-bottom:1px solid #edf0f4}
+.item:last-child{border:0}
+.green{color:#16a34a}
+.red{color:#dc2626}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:#0878ed}
+.muted{color:#64748b;font-size:13px}
+.empty{text-align:center;color:#94a3b8;padding:15px}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101827"></head>
+</head>
 <body>
+<header>
 <h1>💰 Tabungan</h1>
-<div class="card balance"><small>Total Tabungan Kamu</small><h2 id="balance">Rp0</h2><small id="count">0 transaksi</small></div>
+<div>Saldo kamu sekarang</div>
+<div class="balance" id="balance">Rp0</div>
 <div class="stats">
-<div class="card"><small>📥 Pemasukan</small><h3 class="green" id="income">Rp0</h3></div>
-<div class="card"><small>📤 Pengeluaran</small><h3 class="red" id="expense">Rp0</h3></div>
+<div class="stat"><small>Pemasukan</small><b id="income">Rp0</b></div>
+<div class="stat"><small>Pengeluaran</small><b id="expense">Rp0</b></div>
 </div>
-<div class="card" style="margin-top:14px">
-<h3>Tambah Catatan</h3>
-<select id="type"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select>
+</header>
+
+<main>
+<section class="card">
+<h2>Tambah Transaksi</h2>
+<select id="type">
+<option value="income">Pemasukan</option>
+<option value="expense">Pengeluaran</option>
+</select>
 <input id="amount" type="number" min="1" placeholder="Nominal (Rp)">
-<input id="note" type="text" placeholder="Keterangan / untuk apa?">
-<button style="width:100%" onclick="add()">+ Simpan Catatan</button>
-</div>
-<div class="card">
-<h3>🌟 Keinginan / Target Tabungan</h3>
-<p class="muted">Catat barang atau tujuan yang ingin kamu beli, beserta target biayanya.</p>
-<input id="goalName" type="text" placeholder="Contoh: Beli HP baru">
-<input id="goalAmount" type="number" min="1" placeholder="Target harga (Rp)">
-<button style="width:100%" onclick="addGoal()">+ Tambah Keinginan</button>
-<div id="goals" style="margin-top:12px"></div>
-</div>
-<div class="card">
-<h3>🔔 Notifikasi</h3>
-<p class="muted" id="notifyStatus">Aktifkan izin notifikasi agar aplikasi memberi tahu saat target keinginan tercapai.</p>
-<button class="secondary" style="width:100%" onclick="enableNotifications()">Aktifkan Notifikasi</button>
-</div>
-<div class="card"><h3>📋 Riwayat Tabungan</h3><div id="history"></div></div>
+<input id="note" placeholder="Catatan / untuk apa?">
+<button onclick="addTransaction()">Simpan Transaksi</button>
+</section>
+
+<section class="card">
+<h2>🎯 Keinginan / Target Tabungan</h2>
+<input id="goalName" placeholder="Contoh: Beli HP">
+<input id="goalAmount" type="number" min="1" placeholder="Target nominal (Rp)">
+<button onclick="addGoal()">Tambah Target</button>
+<div id="goals"></div>
+</section>
+
+<section class="card">
+<h2>📋 Riwayat Transaksi</h2>
+<div id="history"></div>
+</section>
+
+<section class="card">
+<h2>🔔 Notifikasi</h2>
+<p class="muted">Aktifkan notifikasi untuk mendapatkan pemberitahuan saat target tercapai ketika aplikasi berjalan.</p>
+<button class="secondary" onclick="enableNotifications()">Aktifkan Notifikasi</button>
+</section>
+</main>
+
 <script>
-const KEY="tabunganDataV1", GOALS="tabunganGoalsV1";
-let data=JSON.parse(localStorage.getItem(KEY)||"[]");
-let goals=JSON.parse(localStorage.getItem(GOALS)||"[]");
-const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
-function balance(){return data.reduce((s,x)=>s+(x.type==="in"?x.amount:-x.amount),0)}
-function notify(message){
- if("Notification" in window && Notification.permission==="granted"){
-  try{new Notification("Tabungan",{body:message,icon:""})}catch(e){}
- }
-}
-async function enableNotifications(){
- if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi.");return;}
- const permission=await Notification.requestPermission();
- document.getElementById("notifyStatus").textContent=permission==="granted"?"Notifikasi sudah diizinkan.":"Izin notifikasi belum diberikan.";
- if(permission==="granted")notify("Notifikasi Tabungan berhasil diaktifkan!");
-}
+let transactions=JSON.parse(localStorage.getItem("transactions")||"[]");
+let goals=JSON.parse(localStorage.getItem("goals")||"[]");
+
+const money=n=>"Rp"+Number(n).toLocaleString("id-ID");
+const save=()=>{
+ localStorage.setItem("transactions",JSON.stringify(transactions));
+ localStorage.setItem("goals",JSON.stringify(goals));
+};
+
 function render(){
- let masuk=0,keluar=0;
- data.forEach(x=>x.type==="in"?masuk+=x.amount:keluar+=x.amount);
- document.getElementById("balance").textContent=rupiah(masuk-keluar);
- document.getElementById("income").textContent=rupiah(masuk);
- document.getElementById("expense").textContent=rupiah(keluar);
- document.getElementById("count").textContent=data.length+" transaksi";
- const h=document.getElementById("history");h.innerHTML="";
- if(!data.length)h.innerHTML='<p class="empty">Belum ada catatan tabungan.</p>';
- [...data].reverse().forEach(x=>{
-  const row=document.createElement("div");row.className="entry";
-  const left=document.createElement("div"),title=document.createElement("strong"),date=document.createElement("small");
-  title.textContent=x.note;date.textContent=x.date;left.append(title,date);
-  const right=document.createElement("div");right.style.textAlign="right";
-  const value=document.createElement("strong");value.className=x.type==="in"?"green":"red";value.textContent=(x.type==="in"?"+":"-")+rupiah(x.amount);
-  const del=document.createElement("button");del.className="del";del.textContent="Hapus";del.onclick=()=>removeItem(x.id);
-  right.append(value,document.createElement("br"),del);row.append(left,right);h.append(row);
+ let income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+ let expense=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+ let balance=income-expense;
+
+ document.getElementById("balance").textContent=money(balance);
+ document.getElementById("income").textContent=money(income);
+ document.getElementById("expense").textContent=money(expense);
+
+ let history=document.getElementById("history");
+ history.innerHTML=transactions.length?"":"<div class='empty'>Belum ada transaksi</div>";
+
+ [...transactions].reverse().forEach(t=>{
+  let div=document.createElement("div");
+  div.className="item";
+  let title=document.createElement("b");
+  title.className=t.type==="income"?"green":"red";
+  title.textContent=(t.type==="income"?"+ ":"- ")+money(t.amount);
+  let note=document.createElement("div");
+  note.textContent=t.note||"Tanpa catatan";
+  let date=document.createElement("small");
+  date.className="muted";
+  date.textContent=t.date;
+  let del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Hapus";
+  del.onclick=()=>deleteTransaction(t.id);
+  div.append(title,note,date,del);
+  history.appendChild(div);
  });
- const g=document.getElementById("goals");g.innerHTML="";
- if(!goals.length)g.innerHTML='<p class="empty">Belum ada keinginan yang dicatat.</p>';
- goals.forEach(goal=>{
-  const saved=Math.max(0,balance()),pct=Math.min(100,Math.round(saved/goal.amount*100));
-  const wrap=document.createElement("div");wrap.className="goalrow";
-  const name=document.createElement("strong");name.textContent=goal.name;
-  const info=document.createElement("div");info.className="muted";info.textContent=rupiah(saved)+" dari "+rupiah(goal.amount)+" • "+pct+"%";
-  const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("span");fill.style.width=pct+"%";bar.append(fill);
-  const del=document.createElement("button");del.className="del";del.textContent="Hapus target";del.onclick=()=>{goals=goals.filter(x=>x.id!==goal.id);saveGoals();render();};
-  wrap.append(name,info,bar,del);g.append(wrap);
+
+ let goalsBox=document.getElementById("goals");
+ goalsBox.innerHTML=goals.length?"":"<div class='empty'>Belum ada target</div>";
+
+ goals.forEach(g=>{
+  let saved=transactions.filter(t=>t.type==="income"&&t.goalId===g.id).reduce((s,t)=>s+t.amount,0);
+  let percent=Math.min(100,Math.round(saved/g.amount*100));
+  let div=document.createElement("div");
+  div.className="item";
+  let name=document.createElement("b");
+  name.textContent=g.name;
+  let amount=document.createElement("div");
+  amount.className="muted";
+  amount.textContent=money(saved)+" / "+money(g.amount);
+  let bar=document.createElement("div");
+  bar.className="progress";
+  let fill=document.createElement("div");
+  fill.style.width=percent+"%";
+  bar.appendChild(fill);
+  let status=document.createElement("small");
+  status.className="muted";
+  status.textContent=percent>=100?"🎉 Target tercapai!":"Progress "+percent+"%";
+  let add=document.createElement("button");
+  add.textContent="Tambah Tabungan ke Target";
+  add.onclick=()=>addToGoal(g.id);
+  let del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Hapus Target";
+  del.onclick=()=>deleteGoal(g.id);
+  div.append(name,amount,bar,status);
+  if(percent<100)div.appendChild(add);
+  div.appendChild(del);
+  goalsBox.appendChild(div);
  });
- localStorage.setItem(KEY,JSON.stringify(data));
- if("Notification" in window)document.getElementById("notifyStatus").textContent=Notification.permission==="granted"?"Notifikasi sudah diizinkan.":"Aktifkan izin notifikasi agar aplikasi memberi tahu saat target keinginan tercapai.";
 }
-function add(){
- const amount=Number(document.getElementById("amount").value),note=document.getElementById("note").value.trim(),type=document.getElementById("type").value;
- if(!amount||amount<=0||!note){alert("Isi nominal dan keterangan terlebih dahulu.");return;}
- data.push({id:Date.now(),type,amount,note,date:new Date().toLocaleString("id-ID")});
- document.getElementById("amount").value="";document.getElementById("note").value="";
- render();
- if(type==="in"){
-  goals.forEach(goal=>{
-   if(balance()>=goal.amount&&!goal.notified){goal.notified=true;notify("Target "+goal.name+" sudah tercapai!");}
-  });
-  saveGoals();
- }
- alert("Catatan berhasil disimpan.");
+
+function addTransaction(goalId=null){
+ let amount=Number(document.getElementById("amount").value);
+ let type=document.getElementById("type").value;
+ let note=document.getElementById("note").value.trim();
+ if(!amount||amount<=0)return alert("Masukkan nominal yang benar.");
+ let balance=transactions.reduce((s,t)=>s+(t.type==="income"?t.amount:-t.amount),0);
+ if(type==="expense"&&amount>balance)return alert("Saldo tidak cukup.");
+ transactions.push({
+  id:Date.now(),type,amount,note,goalId,
+  date:new Date().toLocaleString("id-ID")
+ });
+ save();render();
+ document.getElementById("amount").value="";
+ document.getElementById("note").value="";
+ checkGoals();
 }
+
 function addGoal(){
- const name=document.getElementById("goalName").value.trim(),amount=Number(document.getElementById("goalAmount").value);
- if(!name||!amount||amount<=0){alert("Isi nama keinginan dan target harga.");return;}
- goals.push({id:Date.now(),name,amount,notified:false});
- document.getElementById("goalName").value="";document.getElementById("goalAmount").value="";
- saveGoals();render();
+ let name=document.getElementById("goalName").value.trim();
+ let amount=Number(document.getElementById("goalAmount").value);
+ if(!name||!amount||amount<=0)return alert("Isi nama dan nominal target.");
+ goals.push({id:Date.now(),name,amount});
+ save();render();
+ document.getElementById("goalName").value="";
+ document.getElementById("goalAmount").value="";
 }
-function saveGoals(){localStorage.setItem(GOALS,JSON.stringify(goals))}
-function removeItem(id){if(confirm("Hapus catatan ini?")){data=data.filter(x=>x.id!==id);render();}}
+
+function addToGoal(id){
+ let g=goals.find(x=>x.id===id);
+ if(!g)return;
+ let amount=Number(prompt("Berapa uang yang ingin ditabung untuk "+g.name+"?"));
+ if(!amount||amount<=0)return;
+ let saved=transactions.filter(t=>t.type==="income"&&t.goalId===id).reduce((s,t)=>s+t.amount,0);
+ let balance=transactions.reduce((s,t)=>s+(t.type==="income"?t.amount:-t.amount),0);
+ if(amount>balance)return alert("Saldo tidak cukup.");
+ if(saved+amount>g.amount)amount=g.amount-saved;
+ if(amount<=0)return;
+ transactions.push({
+  id:Date.now(),type:"income",amount,note:"Tabungan untuk "+g.name,
+  goalId:id,date:new Date().toLocaleString("id-ID")
+ });
+ save();render();checkGoals();
+}
+
+function deleteTransaction(id){
+ if(!confirm("Hapus transaksi ini?"))return;
+ transactions=transactions.filter(t=>t.id!==id);
+ save();render();
+}
+
+function deleteGoal(id){
+ if(!confirm("Hapus target ini?"))return;
+ goals=goals.filter(g=>g.id!==id);
+ save();render();
+}
+
+function checkGoals(){
+ goals.forEach(g=>{
+  let saved=transactions.filter(t=>t.type==="income"&&t.goalId===g.id).reduce((s,t)=>s+t.amount,0);
+  if(saved>=g.amount&&!g.notified){
+   if("Notification" in window&&Notification.permission==="granted"){
+    new Notification("Target Tabungan Tercapai! 🎉",{body:g.name+" berhasil tercapai."});
+   }else alert("🎉 Target "+g.name+" tercapai!");
+   g.notified=true;
+  }
+ });
+ save();
+}
+
+async function enableNotifications(){
+ if(!("Notification" in window))return alert("Browser tidak mendukung notifikasi.");
+ let permission=await Notification.requestPermission();
+ alert(permission==="granted"?"Notifikasi berhasil diaktifkan!":"Izin notifikasi belum diberikan.");
+}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
 render();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));}</script></body></html>
+</body>
+ </html>
+ 
